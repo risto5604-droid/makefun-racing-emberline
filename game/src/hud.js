@@ -3,7 +3,13 @@
 // countdown lights, menu and results screens. Kept at the screen edges so
 // the road stays clear. No physics here.
 
-export function createHud(root) {
+export function createHud(root, tracks = []) {
+  const trackButtons = tracks
+    .map(
+      (t, i) =>
+        `<button type="button" class="track-btn${i === 0 ? ' selected' : ''}" data-track="${i}">${t.name}<span>${t.blurb}</span></button>`,
+    )
+    .join('');
   root.innerHTML = `
     <div id="hud-top-left" class="hud-panel">
       <div class="hud-row"><span class="hud-label">LAP</span><span id="hud-lap" class="hud-big">1/3</span></div>
@@ -18,7 +24,7 @@ export function createHud(root) {
     </div>
     <div id="hud-minimap-wrap" class="hud-panel">
       <canvas id="hud-minimap" width="220" height="140"></canvas>
-      <div class="hud-label">EMBERLINE COAST CIRCUIT</div>
+      <div class="hud-label" id="hud-track-name">EMBERLINE COAST CIRCUIT</div>
     </div>
     <div id="hud-lights" class="hidden">
       <div class="light"></div><div class="light"></div><div class="light"></div>
@@ -27,7 +33,8 @@ export function createHud(root) {
     <div id="hud-toast" class="hidden"></div>
     <div id="menu" class="overlay">
       <h1>EMBERLINE GP</h1>
-      <p class="subtitle">Dusk racing on the Emberline Coast Circuit — 3 laps, 4 cars, one winner.</p>
+      <p class="subtitle">Dusk racing — 3 laps, 4 cars, one winner. Pick a circuit:</p>
+      <div id="track-select">${trackButtons}</div>
       <p class="keys">↑/W accelerate &nbsp; ↓/S brake &nbsp; ←/→ steer &nbsp; SPACE handbrake<br>
       P pause &nbsp; R restart &nbsp; M mute</p>
       <button id="btn-start" type="button">START RACE</button>
@@ -61,6 +68,8 @@ export function createHud(root) {
   const pausedEl = $('paused');
   const minimap = $('hud-minimap');
   const mctx = minimap.getContext('2d');
+  const trackNameEl = $('hud-track-name');
+  const trackBtns = [...root.querySelectorAll('.track-btn')];
 
   function fmtTime(ms) {
     if (ms == null || !isFinite(ms)) return '—';
@@ -120,6 +129,12 @@ export function createHud(root) {
     setMute(muted) {
       muteBtn.textContent = muted ? 'SOUND OFF' : 'SOUND ON';
     },
+    setTrackName(name) {
+      trackNameEl.textContent = name.toUpperCase();
+    },
+    setTrackSelection(i) {
+      trackBtns.forEach((b, j) => b.classList.toggle('selected', j === i));
+    },
     update(state) {
       const { player, cars, raceMs, totalLaps } = state;
       lapEl.textContent = `${Math.min(player.lap, totalLaps)}/${totalLaps}`;
@@ -170,6 +185,11 @@ export function createHud(root) {
     },
     onStart(fn) {
       $('btn-start').addEventListener('click', fn);
+    },
+    onTrackSelect(fn) {
+      trackBtns.forEach((b) =>
+        b.addEventListener('click', () => fn(Number(b.dataset.track))),
+      );
     },
     onAgain(fn) {
       $('btn-again').addEventListener('click', fn);

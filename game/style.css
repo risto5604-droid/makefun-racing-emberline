@@ -157,8 +157,45 @@ html, body {
   text-shadow: 0 4px 0 rgba(0, 0, 0, 0.4);
 }
 
+#track-select {
+  display: flex;
+  gap: 12px;
+  margin: 0 0 20px;
+  pointer-events: auto;
+}
+
+.overlay button.track-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  box-shadow: none;
+  padding: 12px 18px;
+  font-size: 16px;
+  letter-spacing: 1px;
+  text-align: center;
+}
+
+.overlay button.track-btn span {
+  display: block;
+  margin-top: 5px;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: #c9c2b4;
+  max-width: 250px;
+  line-height: 1.4;
+}
+
+.overlay button.track-btn:hover { background: rgba(255, 255, 255, 0.16); }
+
+.overlay button.track-btn.selected {
+  border-color: #ffd23e;
+  background: rgba(255, 210, 62, 0.16);
+}
+
+.overlay button.track-btn.selected span { color: #f2ede6; }
+
 .overlay .subtitle {
-  margin: 0 0 18px;
+  margin: 0 0 14px;
   font-size: 17px;
   color: #e8e2d6;
   max-width: 560px;

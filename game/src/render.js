@@ -183,7 +183,10 @@ export function createRenderer(canvas) {
     ctx.beginPath();
     ctx.ellipse(2, 3, 24, 13, 0, 0, Math.PI * 2);
     ctx.fill();
-    // Body by silhouette: dart = pointed nose, wedge = flat nose, bullet = round.
+    // Body by silhouette — four cars, four outlines, told apart by shape
+    // as well as colour: dart = pointed nose, wedge = flat nose and wide
+    // tail, bullet = rounded single-seater, formula = open-wheel with a
+    // narrow body, exposed wheels and a tall rear wing.
     ctx.fillStyle = s.color;
     ctx.strokeStyle = 'rgba(0,0,0,0.45)';
     ctx.lineWidth = 1.5;
@@ -203,6 +206,17 @@ export function createRenderer(canvas) {
       ctx.lineTo(-25, 9);
       ctx.lineTo(-25, -9);
       ctx.lineTo(-18, -13);
+    } else if (s.shape === 'formula') {
+      // Narrow open-wheel body: long nose, slim cockpit, wide flat tail.
+      ctx.moveTo(28, 0);
+      ctx.lineTo(14, -4);
+      ctx.lineTo(6, -7);
+      ctx.lineTo(-14, -8);
+      ctx.lineTo(-24, -6);
+      ctx.lineTo(-24, 6);
+      ctx.lineTo(-14, 8);
+      ctx.lineTo(6, 7);
+      ctx.lineTo(14, 4);
     } else {
       ctx.ellipse(0, 0, 25, 12, 0, 0, Math.PI * 2);
     }
@@ -218,13 +232,30 @@ export function createRenderer(canvas) {
     ctx.beginPath();
     ctx.arc(4, 0, 3.5, 0, Math.PI * 2);
     ctx.fill();
-    // Rear wing.
+    // Rear wing: tall and wide on the formula car, wide and low on the
+    // dart, a small lip on the wedge, none on the rounded bullet.
     ctx.fillStyle = `rgb(${Math.max(0, r - 40)},${Math.max(0, g - 40)},${Math.max(0, b - 40)})`;
-    ctx.fillRect(-27, -13, 5, 26);
-    // Wheels.
+    if (s.shape === 'formula') {
+      ctx.fillRect(-29, -15, 5, 30);
+      ctx.fillRect(-26, -15, 3, 30);
+    } else if (s.shape === 'dart') {
+      ctx.fillRect(-27, -14, 5, 28);
+    } else if (s.shape === 'wedge') {
+      ctx.fillRect(-27, -12, 4, 24);
+    }
+    // Wheels: exposed and outboard on the formula car, tucked under the
+    // body on the others.
     ctx.fillStyle = '#0c0c0e';
-    for (const [wx, wy] of [[14, -12], [14, 12], [-14, -12], [-14, 12]]) {
-      ctx.fillRect(wx - 4, wy - 3, 8, 6);
+    if (s.shape === 'formula') {
+      for (const [wx, wy] of [[16, -13], [16, 13], [-16, -13], [-16, 13]]) {
+        ctx.beginPath();
+        ctx.arc(wx, wy, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else {
+      for (const [wx, wy] of [[14, -12], [14, 12], [-14, -12], [-14, 12]]) {
+        ctx.fillRect(wx - 4, wy - 3, 8, 6);
+      }
     }
     // Player marker: small chevron above the car.
     if (isPlayer) {

@@ -3,7 +3,7 @@
 // together; own the race states (menu → countdown → racing → paused →
 // finished) and the per-frame update. No drawing code lives here.
 
-import { GAME, CARS, TRACK_POINTS, START, DECOR } from './config.js';
+import { GAME, CARS, TRACKS, START } from './config.js';
 import { Track } from './track.js';
 import { makeCar, stepCar, resetCar } from './physics.js';
 import { makeAiDriver, aiControls } from './ai.js';
@@ -16,13 +16,18 @@ const canvas = document.getElementById('game');
 canvas.width = GAME.canvasWidth;
 canvas.height = GAME.canvasHeight;
 
-const track = new Track(TRACK_POINTS, GAME.trackWidth);
-const world = { w: 2500, h: 1650 };
+// The active circuit. The menu lets the player pick between the two
+// tracks; switching rebuilds the track geometry, the world layer and the
+// grid, so a race on either circuit starts clean.
+let trackIndex = 0;
+let track = new Track(TRACKS[0].points, TRACKS[0].width);
+let world = TRACKS[0].world;
 const renderer = createRenderer(canvas);
-const worldLayer = renderer.buildWorldLayer(track, DECOR, world);
+let worldLayer = renderer.buildWorldLayer(track, TRACKS[0].decor, world);
 const sound = createSound();
-const hud = createHud(document.getElementById('hud'));
+const hud = createHud(document.getElementById('hud'), TRACKS);
 const input = createInput(handleAction);
+hud.setTrackName(TRACKS[0].name);
 
 // Grid: the player starts LAST (4th) so every race has an overtake story.
 // Spots are measured back from the start line along the track, so the grid
@@ -34,20 +39,46 @@ function gridSpot(spot) {
   const ny = Math.cos(p.heading);
   return { x: p.x + nx * spot.lateral, y: p.y + ny * spot.lateral, heading: p.heading };
 }
-const startPoint = track.pointAt(0);
-const cars = CARS.map((spec, i) => {
-  const s = gridSpot(START.spots[GRID_ORDER[i]]);
-  const car = makeCar(spec, s.x, s.y, s.heading);
-  const q = track.query(s.x, s.y);
-  car._lastProgress = q.progress;
-  // Behind the start line counts as negative progress, so the HUD position
-  // is honest from the grid: the player in 4th, the front row ahead.
-  car.totalProgress = q.progress - track.length;
-  return car;
-});
-const player = cars[0];
-const drivers = cars.slice(1).map((car, i) => makeAiDriver(car, [-34, 0, 34][i]));
-const playerDriver = makeAiDriver(player, 0);
+
+let cars;
+let player;
+let drivers;
+let playerDriver;
+
+// (Re)build the grid on the current track: fresh cars, fresh AI drivers,
+// each car on its staggered spot with honest negative progress behind the
+// start line, so the HUD position is right from the grid.
+function setupGrid() {
+  cars = CARS.map((spec, i) => {
+    const s = gridSpot(START.spots[GRID_ORDER[i]]);
+    const car = makeCar(spec, s.x, s.y, s.heading);
+    const q = track.query(s.x, s.y);
+    car._lastProgress = q.progress;
+    // Behind the start line counts as negative progress, so the HUD position
+    // is honest from the grid: the player in 4th, the front row ahead.
+    car.totalProgress = q.progress - track.length;
+    return car;
+  });
+  player = cars[0];
+  drivers = cars.slice(1).map((car, i) => makeAiDriver(car, [-34, 0, 34][i]));
+  playerDriver = makeAiDriver(player, 0);
+}
+setupGrid();
+
+function loadTrack(index) {
+  if (index === trackIndex) return;
+  trackIndex = index;
+  const def = TRACKS[trackIndex];
+  track = new Track(def.points, def.width);
+  world = def.world;
+  worldLayer = renderer.buildWorldLayer(track, def.decor, world);
+  setupGrid();
+  state.camera.x = player.x;
+  state.camera.y = player.y;
+  state.marks.length = 0;
+  state.particles.length = 0;
+  hud.setTrackName(def.name);
+}
 
 const state = {
   mode: 'menu', // menu | countdown | racing | paused | finished
@@ -113,6 +144,10 @@ function handleAction(action) {
 hud.onStart(() => {
   sound.unlock();
   startCountdown();
+});
+hud.onTrackSelect((i) => {
+  loadTrack(i);
+  hud.setTrackSelection(i);
 });
 hud.onAgain(() => startCountdown());
 hud.onResume(() => handleAction('pause'));
@@ -267,7 +302,7 @@ function frame(now) {
 
   renderer.draw({
     track,
-    decor: DECOR,
+    decor: TRACKS[trackIndex].decor,
     world,
     worldLayer,
     cars,
@@ -286,43 +321,28 @@ function frame(now) {
 hud.showMenu();
 requestAnimationFrame(frame);
 
-// Debug hook for scripted playtests and screenshots (not part of play).
+// Read-only hook for scripted playtests and screenshots: the race state,
+// the cars and the track, plus the autopilot switch (the AI drives the
+// player car from the grid, in real time, like any other driver) and the
+// countdown starter. There is deliberately no way to move a car here —
+// positions only ever change by driving, so a screenshot's clock and
+// position can never be staged.
 window.__emberline = {
   state,
-  cars,
-  player,
-  track,
+  get cars() {
+    return cars;
+  },
+  get player() {
+    return player;
+  },
+  get track() {
+    return track;
+  },
+  get trackIndex() {
+    return trackIndex;
+  },
   startCountdown,
   setAutopilot(on) {
     state.autopilot = on;
-  },
-  setPlayerProgress(total) {
-    const wrapped = ((total % track.length) + track.length) % track.length;
-    const p = track.pointAt(wrapped);
-    player.totalProgress = total;
-    player._lastProgress = wrapped;
-    player.x = p.x;
-    player.y = p.y;
-    player.heading = p.heading;
-    player.speed = 200;
-    player.vx = Math.cos(p.heading) * 200;
-    player.vy = Math.sin(p.heading) * 200;
-  },
-  placeAiNear(playerGap) {
-    drivers.forEach((d, i) => {
-      const total = player.totalProgress - playerGap + i * 40;
-      const wrapped = ((total % track.length) + track.length) % track.length;
-      const p = track.pointAt(wrapped);
-      const nx = -Math.sin(p.heading);
-      const ny = Math.cos(p.heading);
-      d.car.x = p.x + nx * d.lineOffset;
-      d.car.y = p.y + ny * d.lineOffset;
-      d.car.heading = p.heading;
-      d.car.totalProgress = total;
-      d.car._lastProgress = track.query(d.car.x, d.car.y).progress;
-      d.car.speed = 210;
-      d.car.vx = Math.cos(p.heading) * 210;
-      d.car.vy = Math.sin(p.heading) * 210;
-    });
   },
 };

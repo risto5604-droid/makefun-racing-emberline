@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/best-racing-game-20261202-2000/risto5604-droid/makefun-racing-emberline/rank.svg)](https://make.fun/bounty/best-racing-game-20261202-2000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-racing-game-20261202-2000)
 [![reward](https://make.fun/badge/best-racing-game-20261202-2000/risto5604-droid/makefun-racing-emberline/reward.svg)](https://make.fun/bounty/best-racing-game-20261202-2000?utm_source=github&utm_medium=readme&utm_campaign=best-racing-game-20261202-2000)
 
-Emberline GP — a dusk-lit top-down arcade racer on the original Emberline Coast Circuit: 3 laps, 4 cars, a hairpin, an S-curve and a banked sweep, with rubber-banding AI, handbrake drifts, tyre smoke and a live minimap.
+Emberline GP — a dusk-lit top-down arcade racer on two original circuits: the fast Emberline Coast Circuit and the tight, technical Harbour Loop. 3 laps, 4 cars that each drive differently — Ember the balanced all-rounder, Marina the grippy corner specialist, Kestrel the hard-launching slider, Solstice the open-wheel top-speed car — with rubber-banding AI, handbrake drifts, tyre smoke and a live minimap.
 
 ## Run it
 
