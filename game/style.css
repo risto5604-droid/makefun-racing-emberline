@@ -1,0 +1,205 @@
+/* Emberline GP — interface styling. Dark dusk palette, HUD kept at the
+   screen edges so the road stays clear. */
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #14161d;
+  color: #f2ede6;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  overflow: hidden;
+}
+
+#stage {
+  position: relative;
+  width: 1280px;
+  height: 720px;
+  margin: 0 auto;
+}
+
+#game {
+  display: block;
+  width: 1280px;
+  height: 720px;
+  background: #2c5a2e;
+}
+
+#hud { position: absolute; inset: 0; pointer-events: none; }
+
+.hud-panel {
+  position: absolute;
+  background: rgba(12, 14, 20, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  padding: 10px 14px;
+  backdrop-filter: blur(2px);
+}
+
+#hud-top-left { top: 14px; left: 14px; min-width: 190px; }
+#hud-top-right { top: 14px; right: 14px; text-align: right; min-width: 150px; }
+#hud-minimap-wrap { bottom: 14px; right: 14px; padding: 8px; text-align: center; }
+
+.hud-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  line-height: 1.5;
+  font-size: 15px;
+}
+
+.hud-label {
+  color: #ffb37a;
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: 700;
+}
+
+.hud-big { font-weight: 800; font-size: 17px; }
+
+#hud-time, #hud-best { font-variant-numeric: tabular-nums; }
+
+#hud-speed {
+  font-size: 46px;
+  font-weight: 900;
+  line-height: 1;
+  color: #ffd23e;
+  font-variant-numeric: tabular-nums;
+}
+
+#hud-mute {
+  pointer-events: auto;
+  margin-top: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #f2ede6;
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+#hud-mute:hover { background: rgba(255, 255, 255, 0.22); }
+
+#hud-minimap { display: block; border-radius: 6px; }
+
+#hud-lights {
+  position: absolute;
+  top: 34%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 18px;
+  align-items: center;
+}
+
+#hud-lights .light {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #2a2a30;
+  border: 4px solid #55555f;
+}
+
+#hud-lights .light.on.red {
+  background: #ff2d1e;
+  border-color: #ff8a7a;
+  box-shadow: 0 0 28px #ff2d1e;
+}
+
+#hud-go {
+  position: absolute;
+  left: 50%;
+  top: 90px;
+  transform: translateX(-50%);
+  font-size: 64px;
+  font-weight: 900;
+  color: #37c978;
+  text-shadow: 0 0 24px rgba(55, 201, 120, 0.8);
+}
+
+#hud-toast {
+  position: absolute;
+  bottom: 120px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(12, 14, 20, 0.8);
+  border: 1px solid rgba(255, 210, 62, 0.5);
+  color: #ffd23e;
+  font-weight: 700;
+  padding: 8px 18px;
+  border-radius: 20px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 12, 18, 0.78);
+  pointer-events: auto;
+  text-align: center;
+  padding: 20px;
+}
+
+.overlay h1 {
+  margin: 0 0 8px;
+  font-size: 56px;
+  letter-spacing: 4px;
+  color: #ff5a3c;
+  text-shadow: 0 4px 0 rgba(0, 0, 0, 0.4);
+}
+
+.overlay .subtitle {
+  margin: 0 0 18px;
+  font-size: 17px;
+  color: #e8e2d6;
+  max-width: 560px;
+}
+
+.overlay .keys {
+  font-size: 14px;
+  color: #c9c2b4;
+  line-height: 1.8;
+  margin: 0 0 22px;
+}
+
+.overlay .hint { font-size: 13px; color: #9a938a; margin: 18px 0 0; }
+
+.overlay button {
+  pointer-events: auto;
+  background: #ff5a3c;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 14px 34px;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #b32e16;
+  margin: 4px;
+}
+
+.overlay button:hover { background: #ff6f4f; }
+.overlay button:active { transform: translateY(2px); box-shadow: 0 2px 0 #b32e16; }
+
+.results-pos {
+  font-size: 30px;
+  font-weight: 900;
+  color: #ffd23e;
+  margin: 0 0 14px;
+}
+
+.results-body { font-size: 16px; line-height: 1.7; min-width: 300px; }
+.results-row { display: flex; justify-content: space-between; gap: 30px; }
+.results-row span { color: #c9c2b4; }
+
+.hidden { display: none !important; }
